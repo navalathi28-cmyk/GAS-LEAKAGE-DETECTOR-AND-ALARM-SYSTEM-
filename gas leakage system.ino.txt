@@ -1,0 +1,52 @@
+* Comment this out to disable prints and save space */
+#define BLYNK_PRINT Serial
+
+/* Fill in information from Blynk Device Info here */
+#define BLYNK_TEMPLATE_ID "TMPL3Qw7S6pER"
+#define BLYNK_TEMPLATE_NAME "gas"
+#define BLYNK_AUTH_TOKEN "9EsyJN_gm25Wygh4k2nvB9NDgrII-OWg"
+
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+
+#define GAS A0
+#define buz D3
+#define led D4
+
+// Your WiFi credentials.
+// Set password to "" for open networks.
+char ssid[] = "iot2025";
+char pass[] = "testing2025";
+
+void setup()
+{
+  // Debug console
+  Serial.begin(9600);
+  pinMode(GAS,INPUT);
+  pinMode(buz,OUTPUT);
+  pinMode(led,OUTPUT);
+  digitalWrite(led,1);
+digitalWrite(buz,0);
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+}
+
+void loop()
+{
+  int gas = analogRead(GAS);
+  Serial.println(gas);
+  if(gas>400)
+  {
+Blynk.logEvent("alert","gas leak detected");
+digitalWrite(led,0);
+digitalWrite(buz,1);
+Blynk.virtualWrite(V0,"gas leak detected");
+  }
+  else
+  {
+digitalWrite(led,1);
+digitalWrite(buz,0);
+Blynk.virtualWrite(V0,"NORMAL");
+  }
+  Blynk.run();
+}
